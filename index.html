@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMPA Task Manager — User Guide</title>
+<style>
+  :root {
+    --green: #2d6a4f;
+    --gold: #b7791f;
+    --light-green: #40916c;
+    --bg: #f8f5f0;
+    --card: #ffffff;
+    --border: #d4c5a9;
+    --text: #1a1a1a;
+    --muted: #6b7280;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  aside {
+    width: 260px; min-width: 260px; background: var(--green); color: white;
+    display: flex; flex-direction: column; position: fixed; top: 0; left: 0;
+    height: 100vh; overflow-y: auto; z-index: 50;
+  }
+  .sidebar-header { padding: 22px 18px 16px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+  .sidebar-header .bismillah { font-size: 1.05rem; direction: rtl; margin-bottom: 6px; opacity: 0.9; }
+  .sidebar-header h2 { font-size: 0.95rem; font-weight: 700; line-height: 1.4; }
+  .sidebar-header .sub { font-size: 0.72rem; opacity: 0.7; margin-top: 2px; }
+  nav.sidebar-nav { padding: 12px 0; flex: 1; }
+  nav.sidebar-nav a {
+    display: flex; align-items: center; gap: 10px; padding: 9px 18px;
+    color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.85rem;
+    border-left: 3px solid transparent; transition: all 0.2s;
+  }
+  nav.sidebar-nav a:hover, nav.sidebar-nav a.active {
+    color: white; background: rgba(255,255,255,0.1); border-left-color: var(--gold);
+  }
+  nav.sidebar-nav .nav-section {
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(255,255,255,0.45); padding: 14px 18px 4px;
+  }
+  .sidebar-footer { padding: 14px 18px; border-top: 1px solid rgba(255,255,255,0.15); font-size: 0.72rem; opacity: 0.6; }
+
+  /* MAIN */
+  main { margin-left: 260px; flex: 1; padding: 0; }
+  .page-header {
+    background: linear-gradient(135deg, var(--green) 0%, var(--light-green) 100%);
+    color: white; padding: 40px 48px 36px;
+  }
+  .page-header .badge { background: rgba(255,255,255,0.2); padding: 3px 12px; border-radius: 20px; font-size: 0.75rem; display: inline-block; margin-bottom: 10px; }
+  .page-header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 6px; }
+  .page-header p { opacity: 0.85; font-size: 0.95rem; max-width: 560px; line-height: 1.6; }
+  .page-header .meta { margin-top: 16px; font-size: 0.8rem; opacity: 0.7; display: flex; gap: 20px; flex-wrap: wrap; }
+
+  /* CONTENT */
+  .content { padding: 40px 48px; max-width: 860px; }
+  section { margin-bottom: 52px; }
+  .section-anchor { scroll-margin-top: 20px; }
+
+  h2.section-title {
+    font-size: 1.35rem; color: var(--green); font-weight: 800;
+    border-bottom: 3px solid var(--gold); padding-bottom: 8px; margin-bottom: 22px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  h3.sub-title { font-size: 1rem; color: var(--green); font-weight: 700; margin: 22px 0 10px; }
+
+  p { font-size: 0.92rem; line-height: 1.75; color: #374151; margin-bottom: 12px; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin-bottom: 14px; }
+  .card.gold-left { border-left: 4px solid var(--gold); }
+  .card.green-left { border-left: 4px solid var(--green); }
+
+  /* FEATURE GRID */
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .feature-box { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 18px; text-align: center; }
+  .feature-box .icon { font-size: 2rem; margin-bottom: 8px; }
+  .feature-box h4 { font-size: 0.88rem; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+  .feature-box p { font-size: 0.78rem; color: var(--muted); margin: 0; }
+
+  /* STEPS */
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps li {
+    counter-increment: step; display: flex; gap: 14px; margin-bottom: 14px;
+    background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
+  }
+  .steps li::before {
+    content: counter(step); min-width: 28px; height: 28px; background: var(--green);
+    color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 800; flex-shrink: 0;
+  }
+  .steps li .step-body strong { display: block; font-size: 0.9rem; margin-bottom: 3px; color: var(--text); }
+  .steps li .step-body span { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  /* KEYBOARD TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: white; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 16px; }
+  th { background: var(--green); color: white; padding: 10px 16px; text-align: left; font-size: 0.8rem; }
+  td { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #f9f7f4; }
+
+  kbd { background: #e5e7eb; border: 1px solid #d1d5db; border-radius: 4px; padding: 2px 8px; font-size: 0.8rem; font-family: monospace; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+
+  /* TIP BOX */
+  .tip { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 14px 18px; margin-bottom: 14px; display: flex; gap: 12px; align-items: flex-start; }
+  .tip .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+  .tip p { margin: 0; font-size: 0.85rem; color: #78350f; }
+
+  .note { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px 18px; margin-bottom: 14px; display: flex; gap: 12px; align-items: flex-start; }
+  .note .icon { font-size: 1.2rem; flex-shrink: 0; }
+  .note p { margin: 0; font-size: 0.85rem; color: #14532d; }
+
+  /* KANBAN PREVIEW */
+  .kanban-preview { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 14px; }
+  .k-col { border-radius: 8px; padding: 10px; font-size: 0.8rem; }
+  .k-col.todo { background: #e9d8a6; }
+  .k-col.inprog { background: #aed9e0; }
+  .k-col.done { background: #b7e4c7; }
+  .k-col h4 { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .k-card { background: white; border-radius: 5px; padding: 7px 9px; margin-bottom: 6px; border-left: 3px solid; font-size: 0.78rem; }
+  .k-card.high { border-color: #dc2626; }
+  .k-card.med { border-color: #b7791f; }
+  .k-card.low { border-color: #40916c; }
+
+  /* PRIORITY BADGES */
+  .priority-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .p-badge { padding: 5px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; }
+  .p-high { background: #fee2e2; color: #991b1b; border-left: 3px solid #dc2626; }
+  .p-med { background: #fef3c7; color: #92400e; border-left: 3px solid #b7791f; }
+  .p-low { background: #d1fae5; color: #065f46; border-left: 3px solid #40916c; }
+
+  /* QUOTE */
+  .islamic-quote { background: linear-gradient(135deg, var(--green), var(--light-green)); color: white; border-radius: 12px; padding: 22px 28px; text-align: center; margin-bottom: 20px; }
+  .islamic-quote .ar { font-size: 1.5rem; direction: rtl; margin-bottom: 8px; }
+  .islamic-quote .en { font-size: 0.88rem; opacity: 0.9; font-style: italic; }
+
+  /* PRINT */
+  @media print {
+    aside { display: none; }
+    main { margin-left: 0; }
+    .page-header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+
+  /* SCROLL */
+  html { scroll-behavior: smooth; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; }
+  ::-webkit-scrollbar-thumb { background: var(--light-green); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="sidebar-header">
+    <div class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+    <h2>BMPA Task & Project Manager</h2>
+    <div class="sub">User Guide · v1.0</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Getting Started</div>
+    <a href="#overview">📖 Overview</a>
+    <a href="#philosophy">🌿 Our Philosophy</a>
+    <a href="#quickstart">🚀 Quick Start</a>
+
+    <div class="nav-section">Core Modules</div>
+    <a href="#dashboard">📊 Dashboard</a>
+    <a href="#projects">📁 Projects</a>
+    <a href="#tasks">✅ Tasks</a>
+    <a href="#goals">🎯 Goals & Niyyah</a>
+
+    <div class="nav-section">Tools & Tips</div>
+    <a href="#keyboard">⌨️ Keyboard Shortcuts</a>
+    <a href="#pdf">📄 PDF Reports</a>
+    <a href="#storage">💾 Data & Storage</a>
+    <a href="#tips">💡 Best Practices</a>
+  </nav>
+  <div class="sidebar-footer">
+    © 2025 Balanced Middle Path Academy, LLC<br>
+    All rights reserved
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main>
+  <div class="page-header">
+    <div class="badge">📘 Official User Guide</div>
+    <h1>BMPA Task & Project Manager</h1>
+    <p>A faith-aligned productivity system built for Muslim entrepreneurs — integrating Niyyah-first goal setting with practical project and task management.</p>
+    <div class="meta">
+      <span>📅 Version 1.0</span>
+      <span>🏫 Balanced Middle Path Academy, LLC</span>
+      <span>👤 For Muslim Entrepreneurs</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="section-anchor">
+      <h2 class="section-title">📖 Overview</h2>
+      <p>The <strong>BMPA Task & Project Manager</strong> is a single-file, browser-based productivity application designed specifically for Muslim entrepreneurs. It runs entirely in your web browser — no installation, no login, and no subscription required.</p>
+      <div class="feature-grid">
+        <div class="feature-box"><div class="icon">📊</div><h4>Dashboard</h4><p>Live summary of your projects, tasks, and goals at a glance</p></div>
+        <div class="feature-box"><div class="icon">📁</div><h4>Projects</h4><p>Organize your work into named projects with status and due dates</p></div>
+        <div class="feature-box"><div class="icon">✅</div><h4>Tasks</h4><p>Manage tasks on a Kanban board with priority color-coding</p></div>
+        <div class="feature-box"><div class="icon">🎯</div><h4>Goals</h4><p>Set intentions (Niyyah) and track progress toward your goals</p></div>
+        <div class="feature-box"><div class="icon">📄</div><h4>PDF Reports</h4><p>Export a formatted report of all your data with one click</p></div>
+        <div class="feature-box"><div class="icon">⌨️</div><h4>Keyboard Friendly</h4><p>Shortcut keys for fast navigation and data entry</p></div>
+      </div>
+      <div class="note">
+        <div class="icon">ℹ️</div>
+        <p>This application runs locally in your browser. All your data is saved to your browser's local storage and remains on your device. No data is sent to any server.</p>
+      </div>
+    </section>
+
+    <!-- PHILOSOPHY -->
+    <section id="philosophy" class="section-anchor">
+      <h2 class="section-title">🌿 Our Philosophy</h2>
+      <div class="islamic-quote">
+        <div class="ar">وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ</div>
+        <div class="en">Whoever relies upon Allah — then He is sufficient for him. (Quran 65:3)</div>
+      </div>
+      <p>The Balanced Middle Path Academy is built on the principle that entrepreneurial success and Islamic values are not in conflict — they are complementary. This tool reflects our <strong>Creed-to-Commerce</strong> methodology, which places spiritual intention at the foundation of every business action.</p>
+      <div class="card gold-left">
+        <h3 class="sub-title" style="margin-top:0">The Niyyah-First Approach</h3>
+        <p style="margin:0">Before setting any goal, we begin with <em>Niyyah</em> — your sincere intention before Allah. Every goal in this system includes a Niyyah field where you articulate <em>why</em> this goal matters beyond worldly gain. This transforms ordinary business planning into an act of worship (<em>ibadah</em>).</p>
+      </div>
+      <div class="card gold-left">
+        <h3 class="sub-title" style="margin-top:0">Bismillah — Begin with the Name of Allah</h3>
+        <p style="margin:0">Every session opens with <strong>بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</strong> — "In the Name of Allah, the Most Gracious, the Most Merciful." New projects and goals prompt you to begin with this blessed invocation as a reminder that all productivity flows from Allah's tawfiq (guidance and facilitation).</p>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section id="quickstart" class="section-anchor">
+      <h2 class="section-title">🚀 Quick Start</h2>
+      <p>Get up and running in under five minutes with these steps:</p>
+      <ol class="steps">
+        <li>
+          <div class="step-body">
+            <strong>Open the Application</strong>
+            <span>Open the BMPA Task Manager HTML file in any modern browser (Chrome, Firefox, Edge, or Safari). No internet connection is required after the file is on your device.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Create Your First Project</strong>
+            <span>Click the <strong>📁 Projects</strong> tab, then click <strong>+ New Project</strong>. Enter a name, description, status, and due date. Press <strong>Save Project</strong> or hit <kbd>Enter</kbd> in the name field.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Set a Goal with Niyyah</strong>
+            <span>Click the <strong>🎯 Goals</strong> tab, then <strong>+ New Goal</strong>. Enter your goal title and write your Niyyah — your sincere intention for why this goal matters. Select a timeframe and target date.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Add Tasks to Your Project</strong>
+            <span>Click the <strong>✅ Tasks</strong> tab, then <strong>+ New Task</strong> (or press <kbd>N</kbd>). Assign your task to a project, set its priority, status, and due date. Click <strong>Save Task</strong>.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Review Your Dashboard</strong>
+            <span>Return to <strong>📊 Dashboard</strong> to see your stats, a rotating Quranic quote, your recent tasks, and active goals — all in one view.</span>
+          </div>
+        </li>
+        <li>
+          <div class="step-body">
+            <strong>Export a PDF Report</strong>
+            <span>Click the gold <strong>📄 PDF Report</strong> button (bottom-right corner) at any time to download a formatted summary of all your projects, tasks, and goals.</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section-anchor">
+      <h2 class="section-title">📊 Dashboard</h2>
+      <p>The Dashboard is your daily command center. It loads automatically when you open the application and provides an at-a-glance summary of everything in progress.</p>
+      <h3 class="sub-title">What You'll See</h3>
+      <div class="card green-left" style="margin-bottom:10px">
+        <strong>Quranic Quote of the Day</strong>
+        <p style="margin-top:4px;margin-bottom:0;font-size:0.85rem;color:var(--muted);">A rotating verse from the Quran displayed in Arabic with English translation — a daily spiritual reminder to anchor your productivity in faith.</p>
+      </div>
+      <div class="card green-left" style="margin-bottom:10px">
+        <strong>Summary Stats</strong>
+        <p style="margin-top:4px;margin-bottom:0;font-size:0.85rem;color:var(--muted);">Four tiles showing: Active Projects, Open Tasks, Completed Tasks, and Active Goals. Updated in real time as you work.</p>
+      </div>
+      <div class="card green-left" style="margin-bottom:10px">
+        <strong>Recent Tasks</strong>
+        <p style="margin-top:4px;margin-bottom:0;font-size:0.85rem;color:var(--muted);">Your 5 most recently created tasks. Click any task card to open and edit it directly from the Dashboard.</p>
+      </div>
+      <div class="card green-left">
+        <strong>Active Goals</strong>
+        <p style="margin-top:4px;margin-bottom:0;font-size:0.85rem;color:var(--muted);">Up to 4 active goals displayed with progress bars. Click any goal card to update your progress or edit the goal.</p>
+      </div>
+      <div class="tip">
+        <div class="icon">💡</div>
+        <p>Make it a habit to open the Dashboard each morning. Review the Quranic quote, check your open tasks, and set your intention for the day — this takes less than 2 minutes and aligns your work with your purpose.</p>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects" class="section-anchor">
+      <h2 class="section-title">📁 Projects</h2>
+      <p>Projects are the top-level containers that organize your work. Every task can be linked to a project, making it easy to track progress across multiple initiatives simultaneously.</p>
+      <h3 class="sub-title">Creating a Project</h3>
+      <ol class="steps">
+        <li><div class="step-body"><strong>Click + New Project</strong><span>Located in the top-right of the Projects tab. You can also press <kbd>P</kbd> from anywhere in the app.</span></div></li>
+        <li><div class="step-body"><strong>Enter a Project Name</strong><span>Required field. Be specific — for example "BMPA Digital Product Launch Q1" rather than just "Launch."</span></div></li>
+        <li><div class="step-body"><strong>Add a Description</strong><span>Optional but recommended. Summarize the project's purpose, scope, or deliverables.</span></div></li>
+        <li><div class="step-body"><strong>Set Status and Due Date</strong><span>Choose Active, Paused, or Complete. Set a target completion date for accountability.</span></div></li>
+        <li><div class="step-body"><strong>Save</strong><span>Click <strong>Save Project</strong> or press <kbd>Enter</kbd> while in the name field.</span></div></li>
+      </ol>
+      <h3 class="sub-title">Project Status Options</h3>
+      <table>
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td><span style="background:#d1fae5;color:#065f46;padding:2px 10px;border-radius:20px;font-size:0.8rem;font-weight:700;">Active</span></td><td>Currently in progress — tasks are being worked on</td></tr>
+        <tr><td><span style="background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:20px;font-size:0.8rem;font-weight:700;">Paused</span></td><td>Temporarily on hold — preserved for future resumption</td></tr>
+        <tr><td><span style="background:#e0e7ff;color:#3730a3;padding:2px 10px;border-radius:20px;font-size:0.8rem;font-weight:700;">Complete</span></td><td>Alhamdulillah — the project is finished</td></tr>
+      </table>
+      <p>Each project card shows a <strong>progress bar</strong> calculated automatically from its linked tasks: the percentage of tasks with status "Done" out of all tasks in that project.</p>
+      <div class="tip">
+        <div class="icon">💡</div>
+        <p>To edit or delete a project, simply click its name or the <strong>Edit</strong> button. To delete, open the edit modal and click the red <strong>Delete</strong> button. Deleting a project does not delete its tasks — they remain but become unlinked.</p>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section id="tasks" class="section-anchor">
+      <h2 class="section-title">✅ Tasks</h2>
+      <p>Tasks are the day-to-day actions that move your projects forward. They are organized visually on a <strong>Kanban board</strong> with three columns representing the stage of each task.</p>
+      <h3 class="sub-title">The Kanban Board</h3>
+      <div class="kanban-preview">
+        <div class="k-col todo">
+          <h4>📋 To Do</h4>
+          <div class="k-card high">Write grant proposal</div>
+          <div class="k-card med">Review course outline</div>
+        </div>
+        <div class="k-col inprog">
+          <h4>⚡ In Progress</h4>
+          <div class="k-card high">BMPA website copy</div>
+        </div>
+        <div class="k-col done">
+          <h4>✅ Done</h4>
+          <div class="k-card low">Set up Payhip store</div>
+          <div class="k-card med">Design logo draft</div>
+        </div>
+      </div>
+      <h3 class="sub-title">Task Priority Levels</h3>
+      <p>Each task is assigned a priority which is displayed as a colored left border on the task card:</p>
+      <div class="priority-row">
+        <div class="p-badge p-high">🔴 High Priority</div>
+        <div class="p-badge p-med">🟡 Medium Priority</div>
+        <div class="p-badge p-low">🟢 Low Priority</div>
+      </div>
+      <h3 class="sub-title">Creating and Editing Tasks</h3>
+      <ol class="steps">
+        <li><div class="step-body"><strong>Open the Task Modal</strong><span>Click <strong>+ New Task</strong> in the Tasks tab, or press <kbd>N</kbd> from anywhere in the app (except when typing in a form field).</span></div></li>
+        <li><div class="step-body"><strong>Enter a Task Title</strong><span>Required. Use action-oriented language — e.g. "Draft email sequence for product launch."</span></div></li>
+        <li><div class="step-body"><strong>Add Notes</strong><span>Optional additional context, checklist items, or reminders for this task.</span></div></li>
+        <li><div class="step-body"><strong>Link to a Project</strong><span>Select the relevant project from the dropdown. Tasks can exist without a project if needed.</span></div></li>
+        <li><div class="step-body"><strong>Set Status, Priority, and Due Date</strong><span>Choose the Kanban column (To Do / In Progress / Done), urgency level, and target completion date.</span></div></li>
+        <li><div class="step-body"><strong>Save</strong><span>Click <strong>Save Task</strong> or press <kbd>Enter</kbd> while in the title field. The task appears immediately in the correct Kanban column.</span></div></li>
+      </ol>
+      <h3 class="sub-title">Filtering Tasks by Project</h3>
+      <p>Use the <strong>project dropdown</strong> at the top of the Task Board to filter tasks by a specific project. Select "All Projects" to return to the full view.</p>
+      <div class="note">
+        <div class="icon">✏️</div>
+        <p>To edit any task, click its card anywhere on the board. The edit modal opens pre-filled with all existing data. You can change the status column, priority, notes, or any other field, then save.</p>
+      </div>
+    </section>
+
+    <!-- GOALS -->
+    <section id="goals" class="section-anchor">
+      <h2 class="section-title">🎯 Goals & Niyyah</h2>
+      <p>The Goals module is the spiritual heart of the BMPA Task Manager. Unlike conventional goal-setting tools, every goal begins with a <strong>Niyyah</strong> — a sincere intention — that anchors your ambition in your faith and values.</p>
+      <div class="card gold-left">
+        <h3 class="sub-title" style="margin-top:0">What is Niyyah?</h3>
+        <p style="margin-bottom:0">In Islamic tradition, the Prophet ﷺ said: <em>"Actions are judged by intentions."</em> (Bukhari & Muslim). Niyyah means stating clearly — before Allah — why you are pursuing a goal. Writing your Niyyah transforms a business objective into an act of worship and keeps you accountable to your highest purpose.</p>
+      </div>
+      <h3 class="sub-title">Goal Timeframes</h3>
+      <table>
+        <tr><th>Timeframe</th><th>Duration</th><th>Example</th></tr>
+        <tr><td><span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:10px;font-size:0.78rem;">Short-Term</span></td><td>1–3 months</td><td>Launch a digital product on Payhip</td></tr>
+        <tr><td><span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:10px;font-size:0.78rem;">Medium-Term</span></td><td>3–12 months</td><td>Grow TikTok to 10,000 followers</td></tr>
+        <tr><td><span style="background:#ede9fe;color:#5b21b6;padding:2px 8px;border-radius:10px;font-size:0.78rem;">Long-Term</span></td><td>1+ year</td><td>Establish BMPA as a regional academy</td></tr>
+      </table>
+      <h3 class="sub-title">Creating a Goal</h3>
+      <ol class="steps">
+        <li><div class="step-body"><strong>Click + New Goal</strong><span>Or press <kbd>G</kbd> from anywhere outside a form field.</span></div></li>
+        <li><div class="step-body"><strong>Write Your Goal Title</strong><span>Be specific and outcome-focused. "Generate RM 5,000/month from digital products by March 2026" is better than "Make money online."</span></div></li>
+        <li><div class="step-body"><strong>Write Your Niyyah</strong><span>Begin with "In the Name of Allah, I intend to..." and explain the deeper purpose. Example: "...provide halal income for my family and support my community through Islamic education."</span></div></li>
+        <li><div class="step-body"><strong>Select Timeframe and Target Date</strong><span>Choose Short, Medium, or Long-Term and set a realistic target date.</span></div></li>
+        <li><div class="step-body"><strong>Set Progress and Status</strong><span>Enter your current progress (0–100%). You can update this at any time as you advance toward your goal.</span></div></li>
+        <li><div class="step-body"><strong>Save</strong><span>When complete, mark the goal status as "Alhamdulillah — Complete" and update your progress to 100%.</span></div></li>
+      </ol>
+      <div class="tip">
+        <div class="icon">💡</div>
+        <p>Review your goals weekly. Update your progress percentage and revisit your Niyyah. Adjust timelines if needed — Islam teaches flexibility and mercy toward yourself. The goal is growth, not perfection.</p>
+      </div>
+    </section>
+
+    <!-- KEYBOARD -->
+    <section id="keyboard" class="section-anchor">
+      <h2 class="section-title">⌨️ Keyboard Shortcuts</h2>
+      <p>The BMPA Task Manager is designed to be fully keyboard-friendly for fast, efficient data entry. Shortcuts work when you are <strong>not</strong> typing inside a form field.</p>
+      <table>
+        <tr><th>Key</th><th>Action</th></tr>
+        <tr><td><kbd>N</kbd></td><td>Open the New Task modal</td></tr>
+        <tr><td><kbd>P</kbd></td><td>Switch to Projects tab and open New Project modal</td></tr>
+        <tr><td><kbd>G</kbd></td><td>Switch to Goals tab and open New Goal modal</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Save the current form (when cursor is in the title field of any modal)</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close any open modal without saving</td></tr>
+        <tr><td>Click backdrop</td><td>Click outside a modal to close it without saving</td></tr>
+      </table>
+      <div class="note">
+        <div class="icon">💡</div>
+        <p>Within all modals, you can use <kbd>Tab</kbd> to move between fields and <kbd>Shift</kbd>+<kbd>Tab</kbd> to move backwards — keeping your hands on the keyboard throughout.</p>
+      </div>
+    </section>
+
+    <!-- PDF -->
+    <section id="pdf" class="section-anchor">
+      <h2 class="section-title">📄 PDF Reports</h2>
+      <p>Generate a professionally formatted PDF report of all your data with a single click — useful for weekly reviews, sharing progress with a mentor or accountability partner, or printing for offline reference.</p>
+      <h3 class="sub-title">How to Generate a Report</h3>
+      <ol class="steps">
+        <li><div class="step-body"><strong>Click the Gold PDF Button</strong><span>The <strong>📄 PDF Report</strong> button is fixed in the bottom-right corner of the screen — accessible from any tab at any time.</span></div></li>
+        <li><div class="step-body"><strong>The Report Generates Automatically</strong><span>A PDF is created in your browser and downloads immediately. No upload or internet connection is required.</span></div></li>
+        <li><div class="step-body"><strong>Review the Report</strong><span>The PDF includes: a green header with today's date, a summary stats section, all your Goals with Niyyah, all Projects with progress, and all Tasks organized by status.</span></div></li>
+      </ol>
+      <h3 class="sub-title">What's Included in the Report</h3>
+      <table>
+        <tr><th>Section</th><th>Contents</th></tr>
+        <tr><td>Header</td><td>BMPA branding, report date, Bismillah footer</td></tr>
+        <tr><td>Summary</td><td>Total projects, open tasks, completed tasks, goals</td></tr>
+        <tr><td>Goals</td><td>Title, timeframe, progress %, Niyyah text</td></tr>
+        <tr><td>Projects</td><td>Name, status, due date, task count, description</td></tr>
+        <tr><td>Tasks</td><td>Grouped by status (To Do / In Progress / Done), with priority, due date, and project name</td></tr>
+        <tr><td>Footer</td><td>Page numbers and Bismillah on every page</td></tr>
+      </table>
+      <div class="tip">
+        <div class="icon">💡</div>
+        <p>Generate a PDF report every Friday as part of your weekly review ritual. Archive it by date to track your entrepreneurial journey over time — an excellent practice from both a business and Islamic accountability perspective.</p>
+      </div>
+    </section>
+
+    <!-- STORAGE -->
+    <section id="storage" class="section-anchor">
+      <h2 class="section-title">💾 Data & Storage</h2>
+      <p>All data in the BMPA Task Manager is saved automatically to your browser's <strong>local storage</strong> — a secure, private storage area that exists only on your device.</p>
+      <div class="card green-left" style="margin-bottom:10px">
+        <strong>Automatic Saving</strong>
+        <p style="margin-top:4px;margin-bottom:0;font-size:0.85rem;color:var(--muted);">Every time you create, edit, or delete a project, task, or goal, your data is saved instantly. There is no manual save button — your work is always preserved.</p>
+      </div>
+      <div class="card green-left" style="margin-bottom:10px">
+        <strong>Data Stays on Your Device</strong>
+        <p style="margin-top:4px;margin-bottom:0;font-size:0.85rem;color:var(--muted);">No data is transmitted to any server. Your projects, tasks, and goals are private and remain entirely on your computer or device.</p>
+      </div>
+      <div class="card green-left">
+        <strong>Important Limitation</strong>
+        <p style="margin-top:4px;margin-bottom:0;font-size:0.85rem;color:var(--muted);">Local storage is browser-specific. Data saved in Chrome will not appear in Firefox, and vice versa. Similarly, data does not sync between devices. Use the PDF export regularly to maintain an external backup of your data.</p>
+      </div>
+      <div class="tip">
+        <div class="icon">⚠️</div>
+        <p>Clearing your browser's cache or site data will erase your saved information. Export a PDF report before performing any browser maintenance, or periodically copy the HTML file and its stored data to a backup location.</p>
+      </div>
+    </section>
+
+    <!-- TIPS -->
+    <section id="tips" class="section-anchor">
+      <h2 class="section-title">💡 Best Practices</h2>
+      <p>The following practices will help you get the most out of the BMPA Task Manager and align your productivity with the Balanced Middle Path philosophy.</p>
+
+      <h3 class="sub-title">🌅 Daily Practice</h3>
+      <div class="card">
+        <p style="margin:0"><strong>Begin each session with Bismillah.</strong> Before opening the app, pause for a moment of intention. The app opens with بِسْمِ اللهِ — honor this by setting your intention consciously before diving into tasks.</p>
+      </div>
+      <div class="card">
+        <p style="margin:0"><strong>Check the Dashboard first.</strong> Spend 2 minutes reviewing your open tasks and active goals before starting work. This prevents reactive work and keeps you aligned with your priorities.</p>
+      </div>
+
+      <h3 class="sub-title">📅 Weekly Practice</h3>
+      <div class="card">
+        <p style="margin:0"><strong>Update goal progress every Friday.</strong> Friday is a blessed day in Islam — use it to review what you've accomplished, update your goal progress percentages, and set intentions for the coming week.</p>
+      </div>
+      <div class="card">
+        <p style="margin:0"><strong>Export a weekly PDF report.</strong> Archive it with the date as the filename. Over time, these reports become a record of your entrepreneurial journey and growth — a form of accountability that honors your time and effort.</p>
+      </div>
+
+      <h3 class="sub-title">📝 Naming Conventions</h3>
+      <div class="card">
+        <p style="margin:0"><strong>Use action verbs for tasks.</strong> Start task names with a verb: "Write," "Call," "Design," "Submit." This makes tasks feel concrete and actionable. Example: "Write welcome email for new subscribers" not just "Email."</p>
+      </div>
+      <div class="card">
+        <p style="margin:0"><strong>Be specific with goals.</strong> Include measurable outcomes and timeframes in goal titles. Example: "Reach 500 email subscribers by Ramadan 1447" is far more powerful than "Grow my email list."</p>
+      </div>
+
+      <h3 class="sub-title">🤲 Spiritual Integration</h3>
+      <div class="card">
+        <p style="margin:0"><strong>Write Niyyah with your heart, not just your head.</strong> When completing the Niyyah field for a goal, take your time. Ask yourself: "If I achieved this, how would it serve Allah, my family, and my community?" Let that answer guide your planning.</p>
+      </div>
+      <div class="card">
+        <p style="margin:0"><strong>Say Alhamdulillah when completing tasks and goals.</strong> When you mark a goal as "Alhamdulillah — Complete," pause to express genuine gratitude. Success comes from Allah's tawfiq — acknowledge it.</p>
+      </div>
+
+      <div class="islamic-quote" style="margin-top:24px;">
+        <div class="ar">إِنَّ مَعَ الْعُسْرِ يُسْرًا</div>
+        <div class="en">Indeed, with hardship comes ease. (Quran 94:6)</div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+// Highlight active sidebar link on scroll
+const sections = document.querySelectorAll('.section-anchor');
+const navLinks = document.querySelectorAll('nav.sidebar-nav a');
+
+function updateNav() {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 60) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+}
+window.addEventListener('scroll', updateNav);
+updateNav();
+</script>
+</body>
+</html>
